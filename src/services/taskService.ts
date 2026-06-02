@@ -11,6 +11,7 @@ export type TaskRecord = {
   postpone_count: number;
   is_completed: number;
   created_at: string;
+  category_name: string | null;
 };
 
 export type AddTaskInput = {
@@ -27,7 +28,36 @@ export type UpdateTaskInput = Partial<AddTaskInput>;
 
 // Returns every saved task, keeping the newest tasks first.
 export async function getTasks(database: DatabaseConnection): Promise<TaskRecord[]> {
-  return database.getAllAsync<TaskRecord>('SELECT * FROM tasks ORDER BY created_at DESC, id DESC');
+  return database.getAllAsync<TaskRecord>(`
+    SELECT tasks.*, categories.name AS category_name
+    FROM tasks
+    LEFT JOIN categories ON categories.id = tasks.category_id
+    ORDER BY tasks.created_at DESC, tasks.id DESC
+  `);
+}
+
+// Finds or creates a category so the task form can save a readable category name.
+export async function getOrCreateCategory(
+  database: DatabaseConnection,
+  categoryName: string,
+  color: string,
+): Promise<number | null> {
+  const normalizedName = categoryName.trim();
+
+  if (!normalizedName) {
+    return null;
+  }
+
+  await database.runAsync('INSERT OR IGNORE INTO categories (name, color) VALUES (?, ?)', [
+    normalizedName,
+    color,
+  ]);
+  const category = await database.getFirstAsync<{ id: number }>(
+    'SELECT id FROM categories WHERE name = ?',
+    [normalizedName],
+  );
+
+  return category?.id ?? null;
 }
 
 // Inserts one task and returns its generated SQLite id.

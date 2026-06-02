@@ -1,8 +1,9 @@
-import { DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import AppTabs from '@/components/app-tabs';
+import { DATABASE_NAME, initDatabase } from '@/database/database';
 import { colors } from '@/theme/colors';
 
 const studyFlowTheme = {
@@ -17,14 +18,19 @@ const studyFlowTheme = {
   },
 };
 
-// Sets the shared theme and renders the Home, Tasks, and Calendar tabs.
-export default function TabLayout() {
+// Sets the shared providers and keeps Add Task above the tab navigator.
+export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <ThemeProvider value={studyFlowTheme}>
-        <StatusBar style="dark" />
-        <AppTabs />
-      </ThemeProvider>
+      <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
+        <ThemeProvider value={studyFlowTheme}>
+          <StatusBar style="dark" />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="add-task" />
+          </Stack>
+        </ThemeProvider>
+      </SQLiteProvider>
     </SafeAreaProvider>
   );
 }

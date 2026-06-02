@@ -1,17 +1,14 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
 export const DATABASE_NAME = 'studyflow.db';
 
 export type SQLiteBindValue = string | number | null | Uint8Array;
-export type SQLiteBindParams = SQLiteBindValue[] | Record<string, SQLiteBindValue>;
 
 // Matches the subset of expo-sqlite used by the database and service layers.
-export type DatabaseConnection = {
-  execAsync(source: string): Promise<void>;
-  getAllAsync<T>(source: string, params?: SQLiteBindParams): Promise<T[]>;
-  runAsync(
-    source: string,
-    params?: SQLiteBindParams,
-  ): Promise<{ lastInsertRowId: number; changes: number }>;
-};
+export type DatabaseConnection = Pick<
+  SQLiteDatabase,
+  'execAsync' | 'getAllAsync' | 'getFirstAsync' | 'runAsync'
+>;
 
 // Creates the initial StudyFlow schema after an expo-sqlite database is opened.
 export async function initDatabase(database: DatabaseConnection): Promise<void> {
