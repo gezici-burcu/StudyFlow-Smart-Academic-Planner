@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DatabaseTaskCard } from '@/components/DatabaseTaskCard';
 import { IntensityBadge } from '@/components/IntensityBadge';
 import { StudyCard } from '@/components/StudyCard';
-import { studySessions, weeklyProgress } from '@/data/mockData';
+import { studySessions } from '@/data/mockData';
+import { getTodayStudyMinutes, getTotalStudyMinutes } from '@/services/studySessionService';
 import { getTasks, type TaskRecord } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 import { getTaskPriorityScore, isApproachingTask } from '@/utils/taskPresentation';
@@ -16,17 +17,25 @@ import { getTaskPriorityScore, isApproachingTask } from '@/utils/taskPresentatio
 export default function HomeScreen() {
   const database = useSQLiteContext();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
-  const totalMinutes = weeklyProgress.reduce((total, day) => total + day.minutes, 0);
+  const [todayStudyMinutes, setTodayStudyMinutes] = useState(0);
+  const [totalStudyMinutes, setTotalStudyMinutes] = useState(0);
 
-  // Refreshes dashboard task metrics whenever Home becomes active.
-  const loadTasks = useCallback(async () => {
-    setTasks(await getTasks(database));
+  // Refreshes dashboard task metrics and Pomodoro totals whenever Home becomes active.
+  const loadDashboard = useCallback(async () => {
+    const [savedTasks, todayMinutes, totalMinutes] = await Promise.all([
+      getTasks(database),
+      getTodayStudyMinutes(database),
+      getTotalStudyMinutes(database),
+    ]);
+    setTasks(savedTasks);
+    setTodayStudyMinutes(todayMinutes);
+    setTotalStudyMinutes(totalMinutes);
   }, [database]);
 
   useFocusEffect(
     useCallback(() => {
-      void loadTasks();
-    }, [loadTasks]),
+      void loadDashboard();
+    }, [loadDashboard]),
   );
 
   const activeTaskCount = tasks.filter((task) => !task.is_completed).length;
@@ -54,14 +63,14 @@ export default function HomeScreen() {
           <View style={styles.heroTopRow}>
             <View>
               <Text style={styles.heroLabel}>WEEKLY FOCUS</Text>
-              <Text style={styles.heroValue}>{Math.round(totalMinutes / 60)}h studied</Text>
+              <Text style={styles.heroValue}>{todayStudyMinutes} min today</Text>
             </View>
             <IntensityBadge intensity="High" />
           </View>
           <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${Math.min((totalMinutes / 600) * 100, 100)}%` }]} />
+            <View style={[styles.progressFill, { width: `${Math.min((todayStudyMinutes / 120) * 100, 100)}%` }]} />
           </View>
-          <Text style={styles.heroCaption}>{totalMinutes} of 600 planned minutes completed</Text>
+          <Text style={styles.heroCaption}>{totalStudyMinutes} total focused minutes completed</Text>
         </View>
 
         <View style={styles.taskStats}>

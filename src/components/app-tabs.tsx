@@ -18,6 +18,10 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Calendar</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'calendar', selected: 'calendar' }} md="calendar_month" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="pomodoro">
+        <NativeTabs.Trigger.Label>Pomodoro</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'timer', selected: 'timer' }} md="timer" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

@@ -39,7 +39,8 @@ export async function initDatabase(database: DatabaseConnection): Promise<void> 
     CREATE TABLE IF NOT EXISTS study_sessions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       task_id INTEGER,
-      scheduled_at TEXT NOT NULL,
+      scheduled_at TEXT,
+      start_time TEXT NOT NULL,
       duration INTEGER NOT NULL DEFAULT 0,
       is_completed INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -61,4 +62,20 @@ export async function initDatabase(database: DatabaseConnection): Promise<void> 
       FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE
     );
   `);
+
+  await addColumnIfMissing(database, 'study_sessions', 'start_time', 'TEXT');
+}
+
+// Adds a schema column without breaking databases created in earlier project stages.
+async function addColumnIfMissing(
+  database: DatabaseConnection,
+  tableName: string,
+  columnName: string,
+  columnType: string,
+): Promise<void> {
+  const columns = await database.getAllAsync<{ name: string }>(`PRAGMA table_info(${tableName})`);
+
+  if (!columns.some((column) => column.name === columnName)) {
+    await database.execAsync(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`);
+  }
 }
