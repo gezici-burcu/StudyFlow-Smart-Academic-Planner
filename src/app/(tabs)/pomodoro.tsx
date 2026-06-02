@@ -8,10 +8,10 @@ import { addStudySession } from '@/services/studySessionService';
 import { getTasks, type TaskRecord } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 
-const WORK_MINUTES = 25;
-const BREAK_MINUTES = 5;
-const WORK_SECONDS = WORK_MINUTES * 60;
-const BREAK_SECONDS = BREAK_MINUTES * 60;
+const FOCUS_DURATION_MINUTES = 60;
+const BREAK_DURATION_MINUTES = 10;
+const FOCUS_DURATION_SECONDS = FOCUS_DURATION_MINUTES * 60;
+const BREAK_DURATION_SECONDS = BREAK_DURATION_MINUTES * 60;
 
 type TimerMode = 'work' | 'break';
 
@@ -21,7 +21,7 @@ export default function PomodoroScreen() {
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const [mode, setMode] = useState<TimerMode>('work');
-  const [secondsRemaining, setSecondsRemaining] = useState(WORK_SECONDS);
+  const [secondsRemaining, setSecondsRemaining] = useState(FOCUS_DURATION_SECONDS);
   const [isRunning, setIsRunning] = useState(false);
   const workStartedAt = useRef<string | null>(null);
   const workTaskId = useRef<number | null>(null);
@@ -57,21 +57,21 @@ export default function PomodoroScreen() {
           await addStudySession(database, {
             taskId: workTaskId.current,
             startTime: workStartedAt.current,
-            duration: WORK_MINUTES,
+            duration: FOCUS_DURATION_MINUTES,
           });
         }
       } finally {
         workStartedAt.current = null;
         workTaskId.current = null;
         setMode('break');
-        setSecondsRemaining(BREAK_SECONDS);
+        setSecondsRemaining(BREAK_DURATION_SECONDS);
         isCompleting.current = false;
       }
       return;
     }
 
     setMode('work');
-    setSecondsRemaining(WORK_SECONDS);
+    setSecondsRemaining(FOCUS_DURATION_SECONDS);
     isCompleting.current = false;
   }, [database, mode]);
 
@@ -115,7 +115,7 @@ export default function PomodoroScreen() {
     setIsRunning(false);
     workStartedAt.current = null;
     workTaskId.current = null;
-    setSecondsRemaining(mode === 'work' ? WORK_SECONDS : BREAK_SECONDS);
+    setSecondsRemaining(mode === 'work' ? FOCUS_DURATION_SECONDS : BREAK_DURATION_SECONDS);
   }
 
   return (
@@ -129,7 +129,7 @@ export default function PomodoroScreen() {
           <Text style={styles.modeLabel}>{mode === 'work' ? 'FOCUS SESSION' : 'SHORT BREAK'}</Text>
           <Text style={styles.timerText}>{formatTime(secondsRemaining)}</Text>
           <Text style={styles.timerCaption}>
-            {mode === 'work' ? `${WORK_MINUTES} minute study block` : `${BREAK_MINUTES} minute recovery block`}
+            {mode === 'work' ? `${FOCUS_DURATION_MINUTES} minute study block` : `${BREAK_DURATION_MINUTES} minute recovery block`}
           </Text>
           <View style={styles.actions}>
             <TimerButton label="Start" onPress={handleStart} disabled={isRunning || (mode === 'work' && !selectedTaskId)} />
