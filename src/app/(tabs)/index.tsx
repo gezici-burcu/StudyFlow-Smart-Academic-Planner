@@ -1,26 +1,47 @@
+import { useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DatabaseTaskCard } from '@/components/DatabaseTaskCard';
 import { IntensityBadge } from '@/components/IntensityBadge';
 import { StudyCard } from '@/components/StudyCard';
-import { TaskCard } from '@/components/TaskCard';
-import { studySessions, tasks, weeklyProgress } from '@/data/mockData';
+import { studySessions, weeklyProgress } from '@/data/mockData';
+import { getTasks, type TaskRecord } from '@/services/taskService';
 import { colors } from '@/theme/colors';
-import { calculatePriorityScore } from '@/utils/calculatePriorityScore';
+import { getTaskPriorityScore, isApproachingTask } from '@/utils/taskPresentation';
 
-// Renders the StudyFlow dashboard with the next study blocks and urgent work.
+// Renders the StudyFlow dashboard with SQLite task insights and study blocks.
 export default function HomeScreen() {
+  const database = useSQLiteContext();
+  const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const totalMinutes = weeklyProgress.reduce((total, day) => total + day.minutes, 0);
-  const urgentTasks = [...tasks]
-    .sort((left, right) => calculatePriorityScore(right) - calculatePriorityScore(left))
-    .slice(0, 2);
+
+  // Refreshes dashboard task metrics whenever Home becomes active.
+  const loadTasks = useCallback(async () => {
+    setTasks(await getTasks(database));
+  }, [database]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadTasks();
+    }, [loadTasks]),
+  );
+
+  const activeTaskCount = tasks.filter((task) => !task.is_completed).length;
+  const approachingTaskCount = tasks.filter((task) => isApproachingTask(task)).length;
+  const completedTaskCount = tasks.filter((task) => task.is_completed).length;
+  const highestPriorityTask = [...tasks]
+    .filter((task) => !task.is_completed)
+    .sort((left, right) => getTaskPriorityScore(right) - getTaskPriorityScore(left))[0];
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>TUESDAY, JUNE 2</Text>
+            <Text style={styles.eyebrow}>STUDYFLOW</Text>
             <Text style={styles.title}>Good morning, Burcu</Text>
             <Text style={styles.subtitle}>Build momentum with a focused plan.</Text>
           </View>
@@ -43,6 +64,12 @@ export default function HomeScreen() {
           <Text style={styles.heroCaption}>{totalMinutes} of 600 planned minutes completed</Text>
         </View>
 
+        <View style={styles.taskStats}>
+          <TaskMetric label="Active" value={activeTaskCount} />
+          <TaskMetric label="Due soon" value={approachingTaskCount} />
+          <TaskMetric label="Completed" value={completedTaskCount} />
+        </View>
+
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Today's study plan</Text>
           <Text style={styles.sectionAction}>{studySessions.length} blocks</Text>
@@ -52,14 +79,31 @@ export default function HomeScreen() {
         ))}
 
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Top priorities</Text>
+          <Text style={styles.sectionTitle}>Top priority</Text>
           <Text style={styles.sectionAction}>Score based</Text>
         </View>
-        {urgentTasks.map((task) => (
-          <TaskCard key={task.id} task={task} />
-        ))}
+        {highestPriorityTask ? (
+          <DatabaseTaskCard task={highestPriorityTask} showScore />
+        ) : (
+          <Text style={styles.emptyText}>No active tasks yet. Add a task to build your plan.</Text>
+        )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+type TaskMetricProps = {
+  label: string;
+  value: number;
+};
+
+// Renders one compact SQLite task metric.
+function TaskMetric({ label, value }: TaskMetricProps) {
+  return (
+    <View style={styles.taskStatCard}>
+      <Text style={styles.taskStatValue}>{value}</Text>
+      <Text style={styles.taskStatLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -80,7 +124,12 @@ const styles = StyleSheet.create({
   progressTrack: { height: 7, borderRadius: 8, backgroundColor: colors.primaryDark, overflow: 'hidden', marginTop: 18 },
   progressFill: { height: '100%', borderRadius: 8, backgroundColor: colors.white },
   heroCaption: { color: colors.purpleSoft, fontSize: 12, marginTop: 9 },
+  taskStats: { flexDirection: 'row', gap: 8 },
+  taskStatCard: { flex: 1, backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 12 },
+  taskStatValue: { color: colors.primary, fontSize: 22, fontWeight: '800' },
+  taskStatLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '700', marginTop: 3 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   sectionAction: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  emptyText: { color: colors.textMuted, fontSize: 14, paddingVertical: 12 },
 });

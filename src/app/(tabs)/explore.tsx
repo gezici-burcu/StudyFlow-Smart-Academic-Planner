@@ -6,10 +6,9 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type GestureRe
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IntensityBadge } from '@/components/IntensityBadge';
-import type { Intensity } from '@/data/mockData';
 import { deleteTask, getTasks, type TaskRecord, toggleTaskCompleted } from '@/services/taskService';
 import { colors } from '@/theme/colors';
-import { calculatePriorityScore } from '@/utils/calculatePriorityScore';
+import { getTaskIntensity, getTaskPriorityScore } from '@/utils/taskPresentation';
 
 // Displays saved SQLite tasks in priority order.
 export default function TasksScreen() {
@@ -130,26 +129,6 @@ function SQLiteTaskCard({ task, onDelete, onToggle }: SQLiteTaskCardProps) {
       </View>
     </Pressable>
   );
-}
-
-// Maps database task fields to the existing StudyFlow priority formula.
-function getTaskPriorityScore(task: TaskRecord) {
-  return calculatePriorityScore({
-    urgency: task.importance,
-    effort: task.difficulty,
-    intensity: getTaskIntensity(task),
-  });
-}
-
-// Derives the visual focus badge from a saved task's importance.
-function getTaskIntensity(task: TaskRecord): Intensity {
-  if (task.importance >= 4) {
-    return 'High';
-  }
-  if (task.importance >= 2) {
-    return 'Medium';
-  }
-  return 'Low';
 }
 
 const styles = StyleSheet.create({

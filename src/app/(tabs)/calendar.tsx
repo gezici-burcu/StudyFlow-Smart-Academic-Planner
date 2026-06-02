@@ -1,44 +1,125 @@
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useMemo, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { StudyCard } from '@/components/StudyCard';
-import { calendarDays, studySessions } from '@/data/mockData';
+import { DatabaseTaskCard } from '@/components/DatabaseTaskCard';
+import { getTasks, type TaskRecord } from '@/services/taskService';
 import { colors } from '@/theme/colors';
+import { getDateKey, getTaskDeadlineDate } from '@/utils/taskPresentation';
 
-// Shows a compact weekly calendar and the selected day's study blocks.
+type Density = 'Relaxed' | 'Medium' | 'Busy' | 'Critical';
+
+// Shows a weekly SQLite task calendar and the selected day's tasks.
 export default function CalendarScreen() {
-  const selectedDay = calendarDays.find((day) => day.selected);
+  const database = useSQLiteContext();
+  const [tasks, setTasks] = useState<TaskRecord[]>([]);
+  const [selectedDateKey, setSelectedDateKey] = useState(() => getDateKey(new Date()));
+  const weekDays = useMemo(() => getCurrentWeekDays(), []);
+
+  // Refreshes calendar tasks whenever this tab becomes active.
+  const loadTasks = useCallback(async () => {
+    setTasks(await getTasks(database));
+  }, [database]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadTasks();
+    }, [loadTasks]),
+  );
+
+  const selectedDay = weekDays.find((day) => day.key === selectedDateKey) ?? weekDays[0];
+  const selectedTasks = getTasksForDate(tasks, selectedDay.key);
+  const selectedDensity = getDensity(selectedTasks.length);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.eyebrow}>JUNE 2026</Text>
+        <Text style={styles.eyebrow}>{getMonthLabel(selectedDay.date)}</Text>
         <Text style={styles.title}>Calendar</Text>
         <Text style={styles.subtitle}>Keep your study rhythm visible.</Text>
 
         <View style={styles.weekCard}>
-          {calendarDays.map((day) => (
-            <View key={day.label} style={[styles.day, day.selected && styles.selectedDay]}>
-              <Text style={[styles.dayLabel, day.selected && styles.selectedText]}>{day.label}</Text>
-              <Text style={[styles.dayNumber, day.selected && styles.selectedText]}>{day.number}</Text>
-              <View style={[styles.dot, day.hasSession && styles.activeDot, day.selected && styles.selectedDot]} />
-            </View>
-          ))}
+          {weekDays.map((day) => {
+            const isSelected = day.key === selectedDay.key;
+            const density = getDensity(getTasksForDate(tasks, day.key).length);
+            return (
+              <Pressable
+                key={day.key}
+                style={[styles.day, isSelected ? styles.selectedDay : undefined]}
+                onPress={() => setSelectedDateKey(day.key)}>
+                <Text style={[styles.dayLabel, isSelected ? styles.selectedText : undefined]}>{day.label}</Text>
+                <Text style={[styles.dayNumber, isSelected ? styles.selectedText : undefined]}>{day.date.getDate()}</Text>
+                <View style={[styles.dot, density !== 'Relaxed' ? styles.activeDot : undefined, isSelected ? styles.selectedDot : undefined]} />
+              </Pressable>
+            );
+          })}
         </View>
 
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>SELECTED DAY</Text>
-          <Text style={styles.summaryTitle}>{selectedDay?.fullDate}</Text>
-          <Text style={styles.summaryCaption}>{studySessions.length} scheduled study blocks</Text>
+          <Text style={styles.summaryTitle}>{formatSelectedDate(selectedDay.date)}</Text>
+          <Text style={styles.summaryCaption}>{selectedTasks.length} tasks - {selectedDensity}</Text>
         </View>
 
         <Text style={styles.sectionTitle}>Schedule</Text>
-        {studySessions.map((session) => (
-          <StudyCard key={session.id} session={session} />
-        ))}
+        {selectedTasks.length === 0 ? (
+          <Text style={styles.emptyText}>No tasks scheduled for this day.</Text>
+        ) : (
+          selectedTasks.map((task) => <DatabaseTaskCard key={task.id} task={task} showScore />)
+        )}
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+// Builds the Monday-to-Sunday week containing today.
+function getCurrentWeekDays() {
+  const today = new Date();
+  const mondayOffset = today.getDay() === 0 ? -6 : 1 - today.getDay();
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() + mondayOffset);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index);
+    return {
+      date,
+      key: getDateKey(date),
+      label: date.toLocaleDateString('en-US', { weekday: 'short' }),
+    };
+  });
+}
+
+// Returns tasks whose parsed deadlines fall on the requested date.
+function getTasksForDate(tasks: TaskRecord[], dateKey: string): TaskRecord[] {
+  return tasks.filter((task) => {
+    const deadline = getTaskDeadlineDate(task);
+    return deadline ? getDateKey(deadline) === dateKey : false;
+  });
+}
+
+// Converts a task count into the required calendar density label.
+function getDensity(taskCount: number): Density {
+  if (taskCount >= 3) {
+    return 'Critical';
+  }
+  if (taskCount === 2) {
+    return 'Busy';
+  }
+  if (taskCount === 1) {
+    return 'Medium';
+  }
+  return 'Relaxed';
+}
+
+// Formats the selected date for the calendar summary card.
+function formatSelectedDate(date: Date): string {
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+// Formats the selected month for the calendar eyebrow.
+function getMonthLabel(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
 }
 
 const styles = StyleSheet.create({
@@ -62,4 +143,5 @@ const styles = StyleSheet.create({
   summaryTitle: { color: colors.white, fontSize: 20, fontWeight: '800', marginTop: 5 },
   summaryCaption: { color: colors.purpleSoft, fontSize: 13, marginTop: 4 },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '800', marginTop: 10 },
+  emptyText: { color: colors.textMuted, fontSize: 14, paddingVertical: 12 },
 });
