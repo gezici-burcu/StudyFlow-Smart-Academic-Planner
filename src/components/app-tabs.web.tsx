@@ -19,6 +19,7 @@ export default function AppTabs() {
           <TabTrigger name="tasks" href="/explore" asChild><TabButton>Tasks</TabButton></TabTrigger>
           <TabTrigger name="calendar" href={'/calendar' as Href} asChild><TabButton>Calendar</TabButton></TabTrigger>
           <TabTrigger name="pomodoro" href={'/pomodoro' as Href} asChild><TabButton>Pomodoro</TabButton></TabTrigger>
+          <TabTrigger name="statistics" href={'/statistics' as Href} asChild><TabButton>Statistics</TabButton></TabTrigger>
         </View>
       </TabList>
     </Tabs>

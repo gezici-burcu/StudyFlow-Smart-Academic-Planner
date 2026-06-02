@@ -22,6 +22,10 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Pomodoro</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'timer', selected: 'timer' }} md="timer" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="statistics">
+        <NativeTabs.Trigger.Label>Statistics</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

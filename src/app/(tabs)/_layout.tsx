@@ -1,6 +1,6 @@
 import AppTabs from '@/components/app-tabs';
 
-// Renders the persistent Home, Tasks, Calendar, and Pomodoro tab navigator.
+// Renders the persistent StudyFlow tab navigator.
 export default function TabLayout() {
   return <AppTabs />;
 }
