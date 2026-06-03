@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { scheduleTaskDeadlineNotification } from '@/services/notificationService';
 import { addTask, getOrCreateCategory } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 
@@ -32,14 +33,26 @@ export default function AddTaskScreen() {
 
     try {
       const categoryId = await getOrCreateCategory(database, category, colors.primary);
-      await addTask(database, {
-        title: title.trim(),
+      const taskTitle = title.trim();
+      const taskDeadline = deadline.trim() || null;
+      const taskId = await addTask(database, {
+        title: taskTitle,
         categoryId,
-        deadline: deadline.trim() || null,
+        deadline: taskDeadline,
         importance: parseNumber(importance),
         difficulty: parseNumber(difficulty),
         estimatedTime: parseNumber(estimatedTime),
       });
+      const notificationResult = await scheduleTaskDeadlineNotification({
+        id: taskId,
+        title: taskTitle,
+        deadline: taskDeadline,
+      });
+
+      if (!notificationResult.granted && notificationResult.message) {
+        Alert.alert('Reminder not scheduled', notificationResult.message);
+      }
+
       router.back();
     } finally {
       setIsSaving(false);

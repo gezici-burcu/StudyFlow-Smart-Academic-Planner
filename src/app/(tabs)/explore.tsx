@@ -6,6 +6,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type GestureRe
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IntensityBadge } from '@/components/IntensityBadge';
+import { cancelTaskNotification } from '@/services/notificationService';
 import { deleteTask, getTasks, type TaskRecord, toggleTaskCompleted } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 import { getTaskIntensity, getTaskPriorityScore } from '@/utils/taskPresentation';
@@ -34,13 +35,17 @@ export default function TasksScreen() {
   const highFocusCount = tasks.filter((task) => getTaskIntensity(task) === 'High').length;
 
   // Toggles completion and reloads the visible queue.
-  async function handleToggleTask(taskId: number) {
-    await toggleTaskCompleted(database, taskId);
+  async function handleToggleTask(task: TaskRecord) {
+    await toggleTaskCompleted(database, task.id);
+    if (!task.is_completed) {
+      await cancelTaskNotification(task.id);
+    }
     await loadTasks();
   }
 
   // Deletes one task and reloads the visible queue.
   async function handleDeleteTask(taskId: number) {
+    await cancelTaskNotification(taskId);
     await deleteTask(database, taskId);
     await loadTasks();
   }
@@ -82,7 +87,7 @@ export default function TasksScreen() {
               key={task.id}
               task={task}
               onDelete={() => void handleDeleteTask(task.id)}
-              onToggle={() => void handleToggleTask(task.id)}
+              onToggle={() => void handleToggleTask(task)}
             />
           ))
         )}
