@@ -13,7 +13,7 @@ const SETTINGS_ITEMS = [
   { label: 'Offline-first', value: 'Tasks are stored on this device with SQLite.' },
 ];
 
-// Settings/info screen: displays read-only app information for the final demo.
+// Settings/bilgi ekrani: final demosu icin salt okunur uygulama bilgisini gosterir.
 export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -37,7 +37,7 @@ type SettingRowProps = {
   value: string;
 };
 
-// Renders one read-only settings row.
+// Tek bir salt okunur ayar satiri cizer.
 function SettingRow({ label, value }: SettingRowProps) {
   return (
     <View style={styles.settingRow}>
@@ -47,14 +47,14 @@ function SettingRow({ label, value }: SettingRowProps) {
   );
 }
 
-// Reports whether Gemini can be used without exposing the actual API key.
+// Gercek API anahtarini aciga cikarmadan Gemini'nin kullanilip kullanilamayacagini bildirir.
 function getGeminiApiStatus(): string {
   return process.env.EXPO_PUBLIC_GEMINI_API_KEY ? 'Configured' : 'Missing API Key';
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  // Keeps web content below the floating navbar while SafeAreaView handles mobile insets.
+  // Web icerigini yüzen gezinme cubugunun altinda tutar; mobil bosluklari SafeAreaView yonetir.
   content: { padding: 20, paddingTop: Platform.select({ web: 80, default: 20 }), paddingBottom: 112, gap: 12 },
   eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   title: { color: colors.text, fontSize: 30, fontWeight: '800', marginTop: -4 },

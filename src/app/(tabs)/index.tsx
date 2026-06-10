@@ -15,7 +15,7 @@ import { getTasks, type TaskRecord } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 import { getTaskPriorityScore, isApproachingTask } from '@/utils/taskPresentation';
 
-// Home dashboard: combines task progress, weekly focus, and quick navigation.
+// Home paneli: gorev ilerlemesini, haftalik odagi ve hizli gezinmeyi birlestirir.
 export default function HomeScreen() {
   const database = useSQLiteContext();
   const router = useRouter();
@@ -23,7 +23,7 @@ export default function HomeScreen() {
   const [todayStudyMinutes, setTodayStudyMinutes] = useState(0);
   const [totalStudyMinutes, setTotalStudyMinutes] = useState(0);
 
-  // Refreshes dashboard task metrics and Pomodoro totals whenever Home becomes active.
+  // Home aktif olunca gorev metriklerini ve Pomodoro toplamlarini yeniler.
   const loadDashboard = useCallback(async () => {
     const [savedTasks, todayMinutes, totalMinutes] = await Promise.all([
       getTasks(database),
@@ -58,7 +58,7 @@ export default function HomeScreen() {
             <Text style={styles.subtitle}>Build momentum with a focused plan.</Text>
           </View>
           <View style={styles.headerActions}>
-            {/* Settings button opens the hidden settings/info screen from the dashboard. */}
+            {/* Settings dugmesi gizli ayarlar/bilgi ekranini panelden acar. */}
             <Pressable
               accessibilityLabel="Open Settings"
               style={styles.settingsButton}
@@ -68,7 +68,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Weekly focus summary uses saved Pomodoro minutes from SQLite. */}
+        {/* Haftalik odak ozeti SQLite'taki kayitli Pomodoro dakikalarini kullanir. */}
         <View style={styles.heroCard}>
           <View style={styles.heroTopRow}>
             <View>
@@ -83,7 +83,7 @@ export default function HomeScreen() {
           <Text style={styles.heroCaption}>{totalStudyMinutes} total focused minutes completed</Text>
         </View>
 
-        {/* Summary cards show active, urgent, and completed task counts. */}
+        {/* Ozet kartlari aktif, acil ve tamamlanan gorev sayilarini gosterir. */}
         <View style={styles.taskStats}>
           <TaskMetric label="Active" value={activeTaskCount} />
           <TaskMetric label="Due soon" value={approachingTaskCount} />
@@ -97,7 +97,7 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {/* Demo study plan section comes from mock study blocks for presentation. */}
+        {/* Demo calisma plani bolumu sunum icin ornek calisma bloklarindan gelir. */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Today's study plan</Text>
           <Text style={styles.sectionAction}>{studySessions.length} blocks</Text>
@@ -125,7 +125,7 @@ type TaskMetricProps = {
   value: number;
 };
 
-// Renders one compact SQLite task metric.
+// Tek bir kompakt SQLite gorev metrigini cizer.
 function TaskMetric({ label, value }: TaskMetricProps) {
   return (
     <View style={styles.taskStatCard}>
@@ -137,7 +137,7 @@ function TaskMetric({ label, value }: TaskMetricProps) {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  // Keeps web content below the floating navbar while SafeAreaView handles mobile insets.
+  // Web icerigini yüzen gezinme cubugunun altinda tutar; mobil bosluklari SafeAreaView yonetir.
   content: { padding: 20, paddingTop: Platform.select({ web: 80, default: 20 }), paddingBottom: 112, gap: 12 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 8 },
   headerCopy: { flex: 1 },

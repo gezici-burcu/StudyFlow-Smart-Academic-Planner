@@ -11,14 +11,14 @@ import { getDateKey, getTaskDeadlineDate } from '@/utils/taskPresentation';
 
 type Density = 'Relaxed' | 'Medium' | 'Busy' | 'Critical';
 
-// Calendar overview: shows weekly deadlines from SQLite and the selected day's tasks.
+// Takvim ozeti: SQLite'taki haftalik teslim tarihlerini ve secili gunun gorevlerini gosterir.
 export default function CalendarScreen() {
   const database = useSQLiteContext();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [selectedDateKey, setSelectedDateKey] = useState(() => getDateKey(new Date()));
   const weekDays = useMemo(() => getCurrentWeekDays(), []);
 
-  // Refreshes calendar tasks whenever this tab becomes active.
+  // Bu sekme aktif olunca takvim gorevlerini yeniler.
   const loadTasks = useCallback(async () => {
     setTasks(await getTasks(database));
   }, [database]);
@@ -30,7 +30,7 @@ export default function CalendarScreen() {
   );
 
   const selectedDay = weekDays.find((day) => day.key === selectedDateKey) ?? weekDays[0];
-  // Task dates are parsed into local YYYY-MM-DD keys before matching the selected day.
+  // Gorev tarihleri secili gunle eslesmeden once yerel YYYY-MM-DD anahtarlarina ayrilir.
   const selectedTasks = getTasksForDate(tasks, selectedDay.key);
   const hasDeadlines = tasks.some((task) => getTaskDeadlineDate(task) !== null);
   const selectedDensity = getDensity(selectedTasks.length);
@@ -66,7 +66,7 @@ export default function CalendarScreen() {
         </View>
 
         <Text style={styles.sectionTitle}>Schedule</Text>
-        {/* Empty states explain whether no deadlines exist or only this day is free. */}
+        {/* Bos durumlar teslim tarihi olmadigini veya yalnizca bu gunun bos oldugunu aciklar. */}
         {!hasDeadlines ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No deadlines yet</Text>
@@ -85,7 +85,7 @@ export default function CalendarScreen() {
   );
 }
 
-// Builds the Monday-to-Sunday week containing today.
+// Bugunu iceren Pazartesi-Pazar haftasini olusturur.
 function getCurrentWeekDays() {
   const today = new Date();
   const mondayOffset = today.getDay() === 0 ? -6 : 1 - today.getDay();
@@ -101,7 +101,7 @@ function getCurrentWeekDays() {
   });
 }
 
-// Returns tasks whose parsed deadlines fall on the requested date.
+// Ayrilan teslim tarihi istenen gune denk gelen gorevleri dondurur.
 function getTasksForDate(tasks: TaskRecord[], dateKey: string): TaskRecord[] {
   return tasks.filter((task) => {
     const deadline = getTaskDeadlineDate(task);
@@ -109,7 +109,7 @@ function getTasksForDate(tasks: TaskRecord[], dateKey: string): TaskRecord[] {
   });
 }
 
-// Converts a task count into the required calendar density label.
+// Gorev sayisini gerekli takvim yogunlugu etiketine cevirir.
 function getDensity(taskCount: number): Density {
   if (taskCount >= 3) {
     return 'Critical';
@@ -123,19 +123,19 @@ function getDensity(taskCount: number): Density {
   return 'Relaxed';
 }
 
-// Formats the selected date for the calendar summary card.
+// Secili tarihi takvim ozet karti icin bicimlendirir.
 function formatSelectedDate(date: Date): string {
   return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }
 
-// Formats the selected month for the calendar eyebrow.
+// Secili ayi takvim ust etiketi icin bicimlendirir.
 function getMonthLabel(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  // Keeps web content below the floating navbar while SafeAreaView handles mobile insets.
+  // Web icerigini yüzen gezinme cubugunun altinda tutar; mobil bosluklari SafeAreaView yonetir.
   content: { padding: 20, paddingTop: Platform.select({ web: 80, default: 20 }), paddingBottom: 112, gap: 12 },
   eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   title: { color: colors.text, fontSize: 30, fontWeight: '800', marginTop: -4 },

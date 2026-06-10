@@ -1,6 +1,6 @@
 import type { DatabaseConnection, SQLiteBindValue } from '@/database/database';
 
-// Service responsible for task and category CRUD operations in SQLite.
+// SQLite'taki gorev ve kategori CRUD islemlerinden sorumlu servis.
 export type TaskRecord = {
   id: number;
   title: string;
@@ -27,7 +27,7 @@ export type AddTaskInput = {
 
 export type UpdateTaskInput = Partial<AddTaskInput>;
 
-// Main export: returns every saved task, keeping the newest tasks first.
+// Ana export: kayitli tum gorevleri en yeniler once olacak sekilde dondurur.
 export async function getTasks(database: DatabaseConnection): Promise<TaskRecord[]> {
   return database.getAllAsync<TaskRecord>(`
     SELECT tasks.*, categories.name AS category_name
@@ -37,7 +37,7 @@ export async function getTasks(database: DatabaseConnection): Promise<TaskRecord
   `);
 }
 
-// Main export: finds or creates a category for a readable task category name.
+// Ana export: okunabilir gorev kategori adi icin kategori bulur veya olusturur.
 export async function getOrCreateCategory(
   database: DatabaseConnection,
   categoryName: string,
@@ -61,7 +61,7 @@ export async function getOrCreateCategory(
   return category?.id ?? null;
 }
 
-// Main export: inserts one task and returns its generated SQLite id.
+// Ana export: bir gorev ekler ve olusan SQLite id'sini dondurur.
 export async function addTask(database: DatabaseConnection, task: AddTaskInput): Promise<number> {
   const result = await database.runAsync(
     `INSERT INTO tasks (
@@ -87,7 +87,7 @@ export async function addTask(database: DatabaseConnection, task: AddTaskInput):
   return result.lastInsertRowId;
 }
 
-// Main export: updates only the task fields supplied by the caller.
+// Ana export: yalnizca cagiranin verdigi gorev alanlarini gunceller.
 export async function updateTask(
   database: DatabaseConnection,
   taskId: number,
@@ -111,12 +111,12 @@ export async function updateTask(
   await database.runAsync(`UPDATE tasks SET ${updates.join(', ')} WHERE id = ?`, [...values, taskId]);
 }
 
-// Main export: permanently deletes one task by id.
+// Ana export: bir gorevi id ile kalici olarak siler.
 export async function deleteTask(database: DatabaseConnection, taskId: number): Promise<void> {
   await database.runAsync('DELETE FROM tasks WHERE id = ?', [taskId]);
 }
 
-// Main export: switches a task between completed and incomplete states.
+// Ana export: gorevi tamamlandi ve tamamlanmadi durumlari arasinda degistirir.
 export async function toggleTaskCompleted(database: DatabaseConnection, taskId: number): Promise<void> {
   await database.runAsync(
     'UPDATE tasks SET is_completed = CASE is_completed WHEN 0 THEN 1 ELSE 0 END WHERE id = ?',

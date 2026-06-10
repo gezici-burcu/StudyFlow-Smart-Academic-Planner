@@ -8,7 +8,7 @@ import { scheduleTaskDeadlineNotification } from '@/services/notificationService
 import { addTask, getOrCreateCategory } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 
-// Add Task form: collects task details before saving them into SQLite.
+// Add Task formu: SQLite'a kaydetmeden once gorev ayrintilarini toplar.
 export default function AddTaskScreen() {
   const database = useSQLiteContext();
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function AddTaskScreen() {
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Validates the required title, saves the task/category in SQLite, then returns to Tasks.
+  // Zorunlu basligi dogrular, gorevi/kategoriyi SQLite'a kaydeder ve Tasks'a doner.
   async function handleSave() {
     if (!title.trim()) {
       setError('Title is required.');
@@ -32,7 +32,7 @@ export default function AddTaskScreen() {
     setError('');
 
     try {
-      // Save flow: create or reuse a category, insert the task, then schedule a reminder if possible.
+      // Kayit akisi: kategori olusturur veya kullanir, gorevi ekler ve mumkunse hatirlatici planlar.
       const categoryId = await getOrCreateCategory(database, category, colors.primary);
       const taskTitle = title.trim();
       const taskDeadline = deadline.trim() || null;
@@ -97,7 +97,7 @@ type TaskInputProps = {
   numeric?: boolean;
 };
 
-// Renders one consistently styled task form input.
+// Tutarlı stillenmis tek bir gorev formu girdisi cizer.
 function TaskInput({ label, numeric = false, onChangeText, placeholder, value }: TaskInputProps) {
   return (
     <View style={styles.field}>
@@ -114,7 +114,7 @@ function TaskInput({ label, numeric = false, onChangeText, placeholder, value }:
   );
 }
 
-// Converts optional numeric text fields to SQLite-friendly values.
+// Istege bagli sayisal metin alanlarini SQLite uyumlu degerlere cevirir.
 function parseNumber(value: string): number {
   const parsedValue = Number.parseInt(value, 10);
   return Number.isNaN(parsedValue) ? 0 : parsedValue;

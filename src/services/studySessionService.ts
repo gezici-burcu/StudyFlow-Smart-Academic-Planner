@@ -1,6 +1,6 @@
 import type { DatabaseConnection } from '@/database/database';
 
-// Service responsible for completed Pomodoro study-session records.
+// Tamamlanan Pomodoro calisma oturumu kayitlarindan sorumlu servis.
 export type StudySessionRecord = {
   id: number;
   task_id: number | null;
@@ -16,7 +16,7 @@ export type AddStudySessionInput = {
   duration: number;
 };
 
-// Main export: returns completed study sessions with the newest entries first.
+// Ana export: tamamlanan calisma oturumlarini en yeniler once olacak sekilde dondurur.
 export async function getStudySessions(database: DatabaseConnection): Promise<StudySessionRecord[]> {
   return database.getAllAsync<StudySessionRecord>(`
     SELECT id, task_id, start_time, duration, is_completed, created_at
@@ -26,7 +26,7 @@ export async function getStudySessions(database: DatabaseConnection): Promise<St
   `);
 }
 
-// Main export: saves one completed Pomodoro work session.
+// Ana export: tamamlanan tek bir Pomodoro calisma oturumunu kaydeder.
 export async function addStudySession(
   database: DatabaseConnection,
   session: AddStudySessionInput,
@@ -40,7 +40,7 @@ export async function addStudySession(
   return result.lastInsertRowId;
 }
 
-// Main export: returns the total completed study minutes recorded today.
+// Ana export: bugun kaydedilen toplam tamamlanmis calisma dakikasini dondurur.
 export async function getTodayStudyMinutes(database: DatabaseConnection): Promise<number> {
   const result = await database.getFirstAsync<{ total: number | null }>(
     `SELECT SUM(duration) AS total
@@ -52,7 +52,7 @@ export async function getTodayStudyMinutes(database: DatabaseConnection): Promis
   return result?.total ?? 0;
 }
 
-// Main export: returns all completed study minutes stored locally.
+// Ana export: yerelde saklanan tum tamamlanmis calisma dakikalarini dondurur.
 export async function getTotalStudyMinutes(database: DatabaseConnection): Promise<number> {
   const result = await database.getFirstAsync<{ total: number | null }>(
     'SELECT SUM(duration) AS total FROM study_sessions WHERE is_completed = 1',

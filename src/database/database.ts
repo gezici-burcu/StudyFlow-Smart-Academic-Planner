@@ -4,13 +4,13 @@ export const DATABASE_NAME = 'studyflow.db';
 
 export type SQLiteBindValue = string | number | null | Uint8Array;
 
-// Matches the subset of expo-sqlite used by the database and service layers.
+// Veritabani ve servis katmanlarinin kullandigi expo-sqlite alt kumesiyle eslesir.
 export type DatabaseConnection = Pick<
   SQLiteDatabase,
   'execAsync' | 'getAllAsync' | 'getFirstAsync' | 'runAsync'
 >;
 
-// Initializes the SQLite database after expo-sqlite opens the local file.
+// expo-sqlite yerel dosyayi actiktan sonra SQLite veritabanini baslatir.
 export async function initDatabase(database: DatabaseConnection): Promise<void> {
   await database.execAsync(`
     PRAGMA journal_mode = WAL;
@@ -67,7 +67,7 @@ export async function initDatabase(database: DatabaseConnection): Promise<void> 
   await addColumnIfMissing(database, 'study_sessions', 'start_time', 'TEXT');
 }
 
-// Adds a schema column without breaking databases created in earlier project stages.
+// Onceki proje asamalarinda olusturulan veritabanlarini bozmadan sema sutunu ekler.
 async function addColumnIfMissing(
   database: DatabaseConnection,
   tableName: string,

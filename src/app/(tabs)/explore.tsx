@@ -11,13 +11,13 @@ import { deleteTask, getTasks, type TaskRecord, toggleTaskCompleted } from '@/se
 import { colors } from '@/theme/colors';
 import { getTaskIntensity, getTaskPriorityScore } from '@/utils/taskPresentation';
 
-// Task list screen: displays saved SQLite tasks in priority order.
+// Gorev listesi ekrani: kayitli SQLite gorevlerini oncelik sirasiyla gosterir.
 export default function TasksScreen() {
   const database = useSQLiteContext();
   const router = useRouter();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
 
-  // Refreshes tasks whenever this tab becomes active again.
+  // Bu sekme yeniden aktif olunca gorevleri yeniler.
   const loadTasks = useCallback(async () => {
     setTasks(await getTasks(database));
   }, [database]);
@@ -34,7 +34,7 @@ export default function TasksScreen() {
   const openTaskCount = tasks.filter((task) => !task.is_completed).length;
   const highFocusCount = tasks.filter((task) => getTaskIntensity(task) === 'High').length;
 
-  // Toggles completion, cancels reminders for completed tasks, and reloads the queue.
+  // Tamamlanma durumunu degistirir, tamamlanan gorev hatirlaticilarini iptal eder ve listeyi yeniler.
   async function handleToggleTask(task: TaskRecord) {
     await toggleTaskCompleted(database, task.id);
     if (!task.is_completed) {
@@ -43,7 +43,7 @@ export default function TasksScreen() {
     await loadTasks();
   }
 
-  // Deletes one task, cancels its reminder, and reloads the queue.
+  // Bir gorevi siler, hatirlaticisini iptal eder ve listeyi yeniler.
   async function handleDeleteTask(taskId: number) {
     await cancelTaskNotification(taskId);
     await deleteTask(database, taskId);
@@ -79,7 +79,7 @@ export default function TasksScreen() {
           <Text style={styles.sectionTitle}>Priority queue</Text>
           <Text style={styles.sectionCaption}>Highest first</Text>
         </View>
-        {/* Empty state appears until the student adds the first task. */}
+        {/* Ogrenci ilk gorevi ekleyene kadar bos durum gosterilir. */}
         {sortedTasks.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No tasks yet</Text>
@@ -106,7 +106,7 @@ type SQLiteTaskCardProps = {
   onToggle: () => void;
 };
 
-// Presents one saved assignment with completion and delete actions.
+// Kayitli bir odevi tamamlama ve silme eylemleriyle gosterir.
 function SQLiteTaskCard({ task, onDelete, onToggle }: SQLiteTaskCardProps) {
   const intensity = getTaskIntensity(task);
 
@@ -142,7 +142,7 @@ function SQLiteTaskCard({ task, onDelete, onToggle }: SQLiteTaskCardProps) {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  // Keeps web content below the floating navbar while SafeAreaView handles mobile insets.
+  // Web icerigini yüzen gezinme cubugunun altinda tutar; mobil bosluklari SafeAreaView yonetir.
   content: { padding: 20, paddingTop: Platform.select({ web: 80, default: 20 }), paddingBottom: 112, gap: 12 },
   eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14 },

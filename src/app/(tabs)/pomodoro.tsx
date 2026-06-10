@@ -15,7 +15,7 @@ const BREAK_DURATION_SECONDS = BREAK_DURATION_MINUTES * 60;
 
 type TimerMode = 'work' | 'break';
 
-// Pomodoro timer: runs focus/break sessions and records completed focus time.
+// Pomodoro zamanlayici: odak/mola oturumlarini calistirir ve tamamlanan odak suresini kaydeder.
 export default function PomodoroScreen() {
   const database = useSQLiteContext();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
@@ -27,7 +27,7 @@ export default function PomodoroScreen() {
   const workTaskId = useRef<number | null>(null);
   const isCompleting = useRef(false);
 
-  // Reloads active tasks whenever the Pomodoro tab becomes visible.
+  // Pomodoro sekmesi gorunur olunca aktif gorevleri yeniden yukler.
   const loadTasks = useCallback(async () => {
     const activeTasks = (await getTasks(database)).filter((task) => !task.is_completed);
     setTasks(activeTasks);
@@ -42,7 +42,7 @@ export default function PomodoroScreen() {
     }, [loadTasks]),
   );
 
-  // When a work timer completes, save the study session to SQLite before starting break mode.
+  // Calisma zamanlayicisi bitince mola modundan once calisma oturumunu SQLite'a kaydeder.
   const completeCurrentMode = useCallback(async () => {
     if (isCompleting.current) {
       return;
@@ -93,7 +93,7 @@ export default function PomodoroScreen() {
     }
   }, [completeCurrentMode, isRunning, secondsRemaining]);
 
-  // Starts or resumes the timer; work mode requires a selected active task.
+  // Zamanlayiciyi baslatir veya surdurur; calisma modu secili aktif gorev ister.
   function handleStart() {
     if (mode === 'work' && !selectedTaskId) {
       return;
@@ -105,12 +105,12 @@ export default function PomodoroScreen() {
     setIsRunning(true);
   }
 
-  // Pauses the timer without losing the current countdown.
+  // Mevcut geri sayimi kaybetmeden zamanlayiciyi duraklatir.
   function handlePause() {
     setIsRunning(false);
   }
 
-  // Resets the countdown for the active mode and clears any unsaved work-session start.
+  // Aktif modun geri sayimini sifirlar ve kaydedilmemis calisma baslangicini temizler.
   function handleReset() {
     setIsRunning(false);
     workStartedAt.current = null;
@@ -177,7 +177,7 @@ type TimerButtonProps = {
   secondary?: boolean;
 };
 
-// Renders one timer control with the shared StudyFlow button style.
+// Ortak StudyFlow dugme stiliyle tek bir zamanlayici kontrolu cizer.
 function TimerButton({ disabled = false, label, onPress, secondary = false }: TimerButtonProps) {
   return (
     <Pressable
@@ -189,7 +189,7 @@ function TimerButton({ disabled = false, label, onPress, secondary = false }: Ti
   );
 }
 
-// Formats seconds as a two-digit minute and second timer.
+// Saniyeleri iki basamakli dakika ve saniye zamanlayicisi olarak bicimlendirir.
 function formatTime(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
@@ -198,7 +198,7 @@ function formatTime(seconds: number): string {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  // Keeps web content below the floating navbar while SafeAreaView handles mobile insets.
+  // Web icerigini yüzen gezinme cubugunun altinda tutar; mobil bosluklari SafeAreaView yonetir.
   content: { padding: 20, paddingTop: Platform.select({ web: 80, default: 20 }), paddingBottom: 112, gap: 12 },
   eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   title: { color: colors.text, fontSize: 30, fontWeight: '800', marginTop: -4 },

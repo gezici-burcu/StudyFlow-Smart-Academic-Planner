@@ -4,7 +4,7 @@ import { calculatePriorityScore } from '@/utils/calculatePriorityScore';
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
-// Utility: maps SQLite task fields to the existing StudyFlow priority formula.
+// Yardimci: SQLite gorev alanlarini mevcut StudyFlow oncelik formulune esler.
 export function getTaskPriorityScore(task: TaskRecord): number {
   return calculatePriorityScore({
     urgency: task.importance,
@@ -13,7 +13,7 @@ export function getTaskPriorityScore(task: TaskRecord): number {
   });
 }
 
-// Derives the visual focus badge from a saved task's importance.
+// Gorsel odak rozetini kayitli gorevin oneminden turetir.
 export function getTaskIntensity(task: TaskRecord): Intensity {
   if (task.importance >= 4) {
     return 'High';
@@ -24,7 +24,7 @@ export function getTaskIntensity(task: TaskRecord): Intensity {
   return 'Low';
 }
 
-// Parses a task deadline into a local date when possible.
+// Mumkunse gorev teslim tarihini yerel tarihe ayristirir.
 export function getTaskDeadlineDate(task: TaskRecord): Date | null {
   if (!task.deadline) {
     return null;
@@ -36,7 +36,7 @@ export function getTaskDeadlineDate(task: TaskRecord): Date | null {
   return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
 }
 
-// Returns a stable local calendar key in YYYY-MM-DD format.
+// YYYY-MM-DD biciminde kararli bir yerel takvim anahtari dondurur.
 export function getDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -44,7 +44,7 @@ export function getDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-// Checks whether an active task is due today, overdue, or due in the next three days.
+// Aktif gorevin bugun teslim, gecikmis veya uc gun icinde teslim olup olmadigini kontrol eder.
 export function isApproachingTask(task: TaskRecord, today = new Date()): boolean {
   if (task.is_completed) {
     return false;

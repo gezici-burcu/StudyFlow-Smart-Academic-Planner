@@ -6,7 +6,7 @@ const DEADLINE_REMINDER_OFFSET_MS = 60 * 60 * 1000;
 const TASK_NOTIFICATION_PREFIX = 'task-deadline';
 const TASK_NOTIFICATION_CHANNEL_ID = 'task-deadlines';
 
-// Service responsible for optional local deadline reminders.
+// Istege bagli yerel teslim tarihi hatirlaticilarindan sorumlu servis.
 type NotificationPermissionResult = {
   granted: boolean;
   message?: string;
@@ -57,12 +57,12 @@ type ExpoNotificationsModule = {
 let cachedNotifications: ExpoNotificationsModule | null | undefined;
 let didConfigureHandler = false;
 
-// Returns the deterministic reminder id used for scheduling and cancellation.
+// Planlama ve iptal icin kullanilan deterministik hatirlatici id'sini dondurur.
 function getTaskNotificationId(taskId: number): string {
   return `${TASK_NOTIFICATION_PREFIX}-${taskId}`;
 }
 
-// Loads expo-notifications only when it is installed so TypeScript still passes before installation.
+// TypeScript kurulum oncesinde de gecebilmesi icin expo-notifications'i yalnizca kuruluysa yukler.
 function getNotificationsModule(): ExpoNotificationsModule | null {
   if (cachedNotifications !== undefined) {
     return cachedNotifications;
@@ -77,7 +77,7 @@ function getNotificationsModule(): ExpoNotificationsModule | null {
   return cachedNotifications;
 }
 
-// Configures how local notifications are displayed while the app is foregrounded.
+// Uygulama on plandayken yerel bildirimlerin nasil gosterilecegini ayarlar.
 function configureNotificationHandler(notifications: ExpoNotificationsModule): void {
   if (didConfigureHandler || !notifications.setNotificationHandler) {
     return;
@@ -94,7 +94,7 @@ function configureNotificationHandler(notifications: ExpoNotificationsModule): v
   didConfigureHandler = true;
 }
 
-// Creates the Android notification channel required before Android 13 asks for permission.
+// Android 13 izin istemeden once gereken Android bildirim kanalini olusturur.
 async function ensureNotificationChannel(notifications: ExpoNotificationsModule): Promise<void> {
   if (Platform.OS !== 'android' || !notifications.setNotificationChannelAsync) {
     return;
@@ -107,7 +107,7 @@ async function ensureNotificationChannel(notifications: ExpoNotificationsModule)
   });
 }
 
-// Main export: requests local notification permission without crashing when unavailable.
+// Ana export: kullanilamiyorsa cokmeden yerel bildirim izni ister.
 export async function requestNotificationPermission(): Promise<NotificationPermissionResult> {
   const notifications = getNotificationsModule();
 
@@ -144,7 +144,7 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   }
 }
 
-// Main export: schedules a reminder one hour before a valid future task deadline.
+// Ana export: gecerli gelecek teslim tarihinden bir saat once hatirlatici planlar.
 export async function scheduleTaskDeadlineNotification(task: Pick<TaskRecord, 'deadline' | 'id' | 'title'>): Promise<NotificationPermissionResult> {
   const deadline = parseTaskDeadline(task.deadline);
 
@@ -194,7 +194,7 @@ export async function scheduleTaskDeadlineNotification(task: Pick<TaskRecord, 'd
   return { granted: true };
 }
 
-// Main export: cancels the scheduled reminder for one task id when it exists.
+// Ana export: varsa bir gorev id'si icin planlanan hatirlaticiyi iptal eder.
 export async function cancelTaskNotification(taskId: number): Promise<void> {
   const notifications = getNotificationsModule();
 
@@ -205,11 +205,11 @@ export async function cancelTaskNotification(taskId: number): Promise<void> {
   try {
     await notifications.cancelScheduledNotificationAsync(getTaskNotificationId(taskId));
   } catch {
-    // Cancellation is best-effort because missing native support should not break task changes.
+    // Iptal en iyi caba ile yapilir; eksik native destek gorev degisikliklerini bozmamali.
   }
 }
 
-// Main export: rebuilds deadline reminders for a group of active tasks.
+// Ana export: aktif gorev grubu icin teslim tarihi hatirlaticilarini yeniden kurar.
 export async function scheduleNotificationsForTasks(tasks: TaskRecord[]): Promise<void> {
   const activeTasks = tasks.filter((task) => !task.is_completed);
 
@@ -218,7 +218,7 @@ export async function scheduleNotificationsForTasks(tasks: TaskRecord[]): Promis
   }
 }
 
-// Parses supported deadline text without throwing on invalid user input.
+// Desteklenen teslim tarihi metnini gecersiz kullanici girdisinde hata atmadan ayristirir.
 function parseTaskDeadline(deadline: string | null): Date | null {
   if (!deadline) {
     return null;

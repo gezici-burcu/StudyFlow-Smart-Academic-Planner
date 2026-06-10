@@ -6,7 +6,7 @@ import { colors } from '@/theme/colors';
 
 type TabIconName = ComponentProps<typeof Ionicons>['name'];
 
-// Maps every visible tab to a valid Ionicons icon name.
+// Gorunen her sekmeyi gecerli bir Ionicons adiyla esler.
 function getTabIconName(routeName: string, focused: boolean): TabIconName {
   switch (routeName) {
     case 'index':
@@ -26,7 +26,7 @@ function getTabIconName(routeName: string, focused: boolean): TabIconName {
   }
 }
 
-// Defines the bottom tab navigation for the main StudyFlow screens.
+// Ana StudyFlow ekranlari icin alt sekme gezinmesini tanimlar.
 export default function TabLayout() {
   return (
     <Tabs
@@ -49,14 +49,14 @@ export default function TabLayout() {
           paddingTop: 6,
         },
       })}>
-      {/* Android bottom navigation is kept at 6 visible tabs for the emulator demo. */}
+      {/* Emulator demosu icin Android alt gezinmesi 6 gorunur sekmede tutulur. */}
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="explore" options={{ title: 'Tasks' }} />
       <Tabs.Screen name="calendar" options={{ title: 'Calendar' }} />
       <Tabs.Screen name="pomodoro" options={{ title: 'Pomodoro' }} />
       <Tabs.Screen name="statistics" options={{ title: 'Statistics' }} />
       <Tabs.Screen name="ai" options={{ title: 'API' }} />
-      {/* Settings stays reachable from Home but hidden from the tab bar with href: null. */}
+      {/* Settings, Home uzerinden acilir ama href: null ile sekme cubugunda gizlenir. */}
       <Tabs.Screen name="settings" options={{ href: null, title: 'Settings' }} />
     </Tabs>
   );

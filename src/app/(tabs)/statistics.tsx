@@ -32,12 +32,12 @@ const EMPTY_STATISTICS: Statistics = {
   totalStudySessions: 0,
 };
 
-// Statistics screen: displays local task and Pomodoro progress from SQLite.
+// Statistics ekrani: SQLite'taki yerel gorev ve Pomodoro ilerlemesini gosterir.
 export default function StatisticsScreen() {
   const database = useSQLiteContext();
   const [statistics, setStatistics] = useState(EMPTY_STATISTICS);
 
-  // Calculates task completion and study-session totals whenever Statistics becomes active.
+  // Statistics aktif olunca gorev tamamlama ve calisma oturumu toplamlarini hesaplar.
   const loadStatistics = useCallback(async () => {
     const [tasks, sessions, todayMinutes, totalMinutes] = await Promise.all([
       getTasks(database),
@@ -74,7 +74,7 @@ export default function StatisticsScreen() {
         <Text style={styles.title}>Statistics</Text>
         <Text style={styles.subtitle}>Track your local study progress over time.</Text>
 
-        {/* Empty state appears until at least one task or completed Pomodoro exists. */}
+        {/* En az bir gorev veya tamamlanan Pomodoro olana kadar bos durum gosterilir. */}
         {!hasData ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No statistics yet</Text>
@@ -119,7 +119,7 @@ type MetricCardProps = {
   suffix?: string;
 };
 
-// Renders one compact statistics card.
+// Tek bir kompakt istatistik karti cizer.
 function MetricCard({ label, suffix, value }: MetricCardProps) {
   return (
     <View style={styles.metricCard}>
@@ -131,7 +131,7 @@ function MetricCard({ label, suffix, value }: MetricCardProps) {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  // Keeps web content below the floating navbar while SafeAreaView handles mobile insets.
+  // Web icerigini yüzen gezinme cubugunun altinda tutar; mobil bosluklari SafeAreaView yonetir.
   content: { padding: 20, paddingTop: Platform.select({ web: 80, default: 20 }), paddingBottom: 112, gap: 12 },
   eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   title: { color: colors.text, fontSize: 30, fontWeight: '800', marginTop: -4 },

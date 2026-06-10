@@ -22,7 +22,7 @@ type GeminiResponse = {
   }[];
 };
 
-// Cleans basic Markdown formatting from the Gemini result before displaying it.
+// Gemini sonucunu gostermeden once temel Markdown bicimlendirmesini temizler.
 function cleanRecommendationText(text: string): string {
   return text
     .replace(/\*\*/g, '')
@@ -32,20 +32,20 @@ function cleanRecommendationText(text: string): string {
     .trim();
 }
 
-// API Recommendation screen: requests a concise study suggestion from Gemini.
+// API Recommendation ekrani: Gemini'den kisa bir calisma onerisi ister.
 export default function AIRecommendationScreen() {
   const [recommendation, setRecommendation] = useState('');
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleGenerateRecommendation() {
-    // The public Expo env name is required here; never hardcode or expose a real key.
+    // Burada public Expo env adi gerekir; gercek anahtari asla sabitleme veya aciga cikarma.
     const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 
     setRecommendation('');
     setMessage('');
 
-    // Missing-key handling keeps the screen usable without committing a real .env value.
+    // Eksik anahtar yonetimi, gercek .env degeri commit etmeden ekrani kullanilabilir tutar.
     if (!apiKey) {
       setMessage(MISSING_API_KEY_MESSAGE);
       return;
@@ -54,7 +54,7 @@ export default function AIRecommendationScreen() {
     setIsLoading(true);
 
     try {
-      // Loading, error, and result states are stored separately for simple UI feedback.
+      // Basit UI geri bildirimi icin yukleme, hata ve sonuc durumlari ayri tutulur.
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
         {
