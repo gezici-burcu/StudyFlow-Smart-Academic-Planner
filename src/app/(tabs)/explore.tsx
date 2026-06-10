@@ -80,7 +80,10 @@ export default function TasksScreen() {
           <Text style={styles.sectionCaption}>Highest first</Text>
         </View>
         {sortedTasks.length === 0 ? (
-          <Text style={styles.emptyText}>Henüz görev eklenmedi.</Text>
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>No tasks yet</Text>
+            <Text style={styles.emptyText}>Add a task to start building your priority queue.</Text>
+          </View>
         ) : (
           sortedTasks.map((task) => (
             <SQLiteTaskCard
@@ -109,7 +112,7 @@ function SQLiteTaskCard({ task, onDelete, onToggle }: SQLiteTaskCardProps) {
   return (
     <Pressable style={styles.taskCard} onPress={onToggle}>
       <View style={[styles.checkCircle, task.is_completed ? styles.checkCircleCompleted : undefined]}>
-        {task.is_completed ? <Text style={styles.checkText}>✓</Text> : null}
+        {task.is_completed ? <Text style={styles.checkText}>{'\u2713'}</Text> : null}
       </View>
       <View style={styles.taskBody}>
         <View style={styles.taskTopRow}>
@@ -154,7 +157,9 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   sectionCaption: { color: colors.primary, fontSize: 12, fontWeight: '700' },
-  emptyText: { color: colors.textMuted, fontSize: 14, paddingVertical: 18 },
+  emptyCard: { backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 16 },
+  emptyTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
+  emptyText: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: 5 },
   taskCard: { flexDirection: 'row', gap: 12, backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 15 },
   checkCircle: { width: 19, height: 19, borderRadius: 10, borderWidth: 2, borderColor: colors.primary, marginTop: 2, alignItems: 'center', justifyContent: 'center' },
   checkCircleCompleted: { backgroundColor: colors.primary },

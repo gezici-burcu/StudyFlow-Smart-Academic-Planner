@@ -1,56 +1,60 @@
-# Welcome to your Expo app 👋
+# StudyFlow - Smart Academic Planner
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+StudyFlow is a mobile academic planning app built for managing study tasks, deadlines, Pomodoro focus sessions, and local progress tracking.
 
-## Get started
+## Technologies
 
-1. Install dependencies
+- React Native
+- Expo
+- Expo Router
+- SQLite
+
+## Main Features
+
+- Add, complete, and delete academic tasks
+- Store tasks locally with SQLite
+- Prioritize tasks by deadline, importance, difficulty, and estimated time
+- View task deadlines in a weekly calendar
+- Run 60-minute Pomodoro focus sessions with 10-minute breaks
+- Save completed focus sessions locally
+- Track task and study-session statistics
+- View read-only app settings from the Home screen
+- Keep deadline reminder logic ready for mobile notification testing
+
+## Screens
+
+- Home
+- Tasks
+- Add Task
+- Calendar
+- Pomodoro
+- Statistics
+- Settings
+
+## How To Run The Project
+
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Start the Expo development server:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+3. Open the app with Expo Go or an Android emulator from the Expo CLI options.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Android Emulator Note
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Android bottom navigation supports a limited number of visible items. StudyFlow keeps only five visible bottom tabs:
 
-## Get a fresh project
+- Home
+- Tasks
+- Calendar
+- Pomodoro
+- Statistics
 
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Settings is available from the Home screen and is hidden from the bottom tab bar.

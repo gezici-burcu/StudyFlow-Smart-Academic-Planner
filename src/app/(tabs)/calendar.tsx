@@ -31,6 +31,7 @@ export default function CalendarScreen() {
 
   const selectedDay = weekDays.find((day) => day.key === selectedDateKey) ?? weekDays[0];
   const selectedTasks = getTasksForDate(tasks, selectedDay.key);
+  const hasDeadlines = tasks.some((task) => getTaskDeadlineDate(task) !== null);
   const selectedDensity = getDensity(selectedTasks.length);
 
   return (
@@ -64,8 +65,16 @@ export default function CalendarScreen() {
         </View>
 
         <Text style={styles.sectionTitle}>Schedule</Text>
-        {selectedTasks.length === 0 ? (
-          <Text style={styles.emptyText}>No tasks scheduled for this day.</Text>
+        {!hasDeadlines ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>No deadlines yet</Text>
+            <Text style={styles.emptyText}>Add a task with a deadline to see it on your weekly calendar.</Text>
+          </View>
+        ) : selectedTasks.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>Nothing scheduled</Text>
+            <Text style={styles.emptyText}>No tasks are due on this selected day.</Text>
+          </View>
         ) : (
           selectedTasks.map((task) => <DatabaseTaskCard key={task.id} task={task} showScore />)
         )}
@@ -143,5 +152,7 @@ const styles = StyleSheet.create({
   summaryTitle: { color: colors.white, fontSize: 20, fontWeight: '800', marginTop: 5 },
   summaryCaption: { color: colors.purpleSoft, fontSize: 13, marginTop: 4 },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '800', marginTop: 10 },
-  emptyText: { color: colors.textMuted, fontSize: 14, paddingVertical: 12 },
+  emptyCard: { backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 16 },
+  emptyTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
+  emptyText: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: 5 },
 });

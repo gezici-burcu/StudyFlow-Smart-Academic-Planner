@@ -140,7 +140,10 @@ export default function PomodoroScreen() {
 
         <Text style={styles.sectionTitle}>Active task</Text>
         {tasks.length === 0 ? (
-          <Text style={styles.emptyText}>Önce bir görev eklemelisin.</Text>
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>No active task</Text>
+            <Text style={styles.emptyText}>Add a task before starting a focus session.</Text>
+          </View>
         ) : (
           tasks.map((task) => {
             const isSelected = task.id === selectedTaskId;
@@ -211,7 +214,9 @@ const styles = StyleSheet.create({
   timerButtonText: { color: colors.primary, fontSize: 12, fontWeight: '800' },
   secondaryButtonText: { color: colors.white },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '800', marginTop: 10 },
-  emptyText: { color: colors.textMuted, fontSize: 14, paddingVertical: 12 },
+  emptyCard: { backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 16 },
+  emptyTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
+  emptyText: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: 5 },
   taskCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 15 },
   selectedTaskCard: { borderColor: colors.primary, backgroundColor: colors.purplePale },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: colors.primary },
