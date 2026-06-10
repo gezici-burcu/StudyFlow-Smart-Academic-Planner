@@ -15,7 +15,7 @@ const BREAK_DURATION_SECONDS = BREAK_DURATION_MINUTES * 60;
 
 type TimerMode = 'work' | 'break';
 
-// Runs a local Pomodoro timer and records completed work sessions in SQLite.
+// Pomodoro timer: runs focus/break sessions and records completed focus time.
 export default function PomodoroScreen() {
   const database = useSQLiteContext();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
@@ -42,7 +42,7 @@ export default function PomodoroScreen() {
     }, [loadTasks]),
   );
 
-  // Moves to the next mode and stores a completed work session.
+  // When a work timer completes, save the study session to SQLite before starting break mode.
   const completeCurrentMode = useCallback(async () => {
     if (isCompleting.current) {
       return;
@@ -93,7 +93,7 @@ export default function PomodoroScreen() {
     }
   }, [completeCurrentMode, isRunning, secondsRemaining]);
 
-  // Starts or resumes the current timer mode.
+  // Starts or resumes the timer; work mode requires a selected active task.
   function handleStart() {
     if (mode === 'work' && !selectedTaskId) {
       return;
@@ -110,7 +110,7 @@ export default function PomodoroScreen() {
     setIsRunning(false);
   }
 
-  // Resets the countdown for the active mode.
+  // Resets the countdown for the active mode and clears any unsaved work-session start.
   function handleReset() {
     setIsRunning(false);
     workStartedAt.current = null;

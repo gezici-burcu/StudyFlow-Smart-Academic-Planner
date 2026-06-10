@@ -8,7 +8,7 @@ import { scheduleTaskDeadlineNotification } from '@/services/notificationService
 import { addTask, getOrCreateCategory } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 
-// Renders the local SQLite task creation form.
+// Add Task form: collects task details before saving them into SQLite.
 export default function AddTaskScreen() {
   const database = useSQLiteContext();
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function AddTaskScreen() {
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Saves a validated task locally and returns to the Tasks screen.
+  // Validates the required title, saves the task/category in SQLite, then returns to Tasks.
   async function handleSave() {
     if (!title.trim()) {
       setError('Title is required.');
@@ -32,6 +32,7 @@ export default function AddTaskScreen() {
     setError('');
 
     try {
+      // Save flow: create or reuse a category, insert the task, then schedule a reminder if possible.
       const categoryId = await getOrCreateCategory(database, category, colors.primary);
       const taskTitle = title.trim();
       const taskDeadline = deadline.trim() || null;

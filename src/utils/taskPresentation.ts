@@ -4,7 +4,7 @@ import { calculatePriorityScore } from '@/utils/calculatePriorityScore';
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
-// Maps SQLite task fields to the existing StudyFlow priority formula.
+// Utility: maps SQLite task fields to the existing StudyFlow priority formula.
 export function getTaskPriorityScore(task: TaskRecord): number {
   return calculatePriorityScore({
     urgency: task.importance,

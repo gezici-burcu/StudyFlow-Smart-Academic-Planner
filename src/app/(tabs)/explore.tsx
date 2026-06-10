@@ -11,7 +11,7 @@ import { deleteTask, getTasks, type TaskRecord, toggleTaskCompleted } from '@/se
 import { colors } from '@/theme/colors';
 import { getTaskIntensity, getTaskPriorityScore } from '@/utils/taskPresentation';
 
-// Displays saved SQLite tasks in priority order.
+// Task list screen: displays saved SQLite tasks in priority order.
 export default function TasksScreen() {
   const database = useSQLiteContext();
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function TasksScreen() {
   const openTaskCount = tasks.filter((task) => !task.is_completed).length;
   const highFocusCount = tasks.filter((task) => getTaskIntensity(task) === 'High').length;
 
-  // Toggles completion and reloads the visible queue.
+  // Toggles completion, cancels reminders for completed tasks, and reloads the queue.
   async function handleToggleTask(task: TaskRecord) {
     await toggleTaskCompleted(database, task.id);
     if (!task.is_completed) {
@@ -43,7 +43,7 @@ export default function TasksScreen() {
     await loadTasks();
   }
 
-  // Deletes one task and reloads the visible queue.
+  // Deletes one task, cancels its reminder, and reloads the queue.
   async function handleDeleteTask(taskId: number) {
     await cancelTaskNotification(taskId);
     await deleteTask(database, taskId);
@@ -79,6 +79,7 @@ export default function TasksScreen() {
           <Text style={styles.sectionTitle}>Priority queue</Text>
           <Text style={styles.sectionCaption}>Highest first</Text>
         </View>
+        {/* Empty state appears until the student adds the first task. */}
         {sortedTasks.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No tasks yet</Text>

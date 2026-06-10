@@ -1,5 +1,6 @@
 import type { DatabaseConnection } from '@/database/database';
 
+// Service responsible for completed Pomodoro study-session records.
 export type StudySessionRecord = {
   id: number;
   task_id: number | null;
@@ -15,7 +16,7 @@ export type AddStudySessionInput = {
   duration: number;
 };
 
-// Returns completed study sessions with the newest entries first.
+// Main export: returns completed study sessions with the newest entries first.
 export async function getStudySessions(database: DatabaseConnection): Promise<StudySessionRecord[]> {
   return database.getAllAsync<StudySessionRecord>(`
     SELECT id, task_id, start_time, duration, is_completed, created_at
@@ -25,7 +26,7 @@ export async function getStudySessions(database: DatabaseConnection): Promise<St
   `);
 }
 
-// Saves one completed Pomodoro work session.
+// Main export: saves one completed Pomodoro work session.
 export async function addStudySession(
   database: DatabaseConnection,
   session: AddStudySessionInput,
@@ -39,7 +40,7 @@ export async function addStudySession(
   return result.lastInsertRowId;
 }
 
-// Returns the total completed study minutes recorded today.
+// Main export: returns the total completed study minutes recorded today.
 export async function getTodayStudyMinutes(database: DatabaseConnection): Promise<number> {
   const result = await database.getFirstAsync<{ total: number | null }>(
     `SELECT SUM(duration) AS total
@@ -51,7 +52,7 @@ export async function getTodayStudyMinutes(database: DatabaseConnection): Promis
   return result?.total ?? 0;
 }
 
-// Returns all completed study minutes stored locally.
+// Main export: returns all completed study minutes stored locally.
 export async function getTotalStudyMinutes(database: DatabaseConnection): Promise<number> {
   const result = await database.getFirstAsync<{ total: number | null }>(
     'SELECT SUM(duration) AS total FROM study_sessions WHERE is_completed = 1',

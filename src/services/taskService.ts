@@ -1,5 +1,6 @@
 import type { DatabaseConnection, SQLiteBindValue } from '@/database/database';
 
+// Service responsible for task and category CRUD operations in SQLite.
 export type TaskRecord = {
   id: number;
   title: string;
@@ -26,7 +27,7 @@ export type AddTaskInput = {
 
 export type UpdateTaskInput = Partial<AddTaskInput>;
 
-// Returns every saved task, keeping the newest tasks first.
+// Main export: returns every saved task, keeping the newest tasks first.
 export async function getTasks(database: DatabaseConnection): Promise<TaskRecord[]> {
   return database.getAllAsync<TaskRecord>(`
     SELECT tasks.*, categories.name AS category_name
@@ -36,7 +37,7 @@ export async function getTasks(database: DatabaseConnection): Promise<TaskRecord
   `);
 }
 
-// Finds or creates a category so the task form can save a readable category name.
+// Main export: finds or creates a category for a readable task category name.
 export async function getOrCreateCategory(
   database: DatabaseConnection,
   categoryName: string,
@@ -60,7 +61,7 @@ export async function getOrCreateCategory(
   return category?.id ?? null;
 }
 
-// Inserts one task and returns its generated SQLite id.
+// Main export: inserts one task and returns its generated SQLite id.
 export async function addTask(database: DatabaseConnection, task: AddTaskInput): Promise<number> {
   const result = await database.runAsync(
     `INSERT INTO tasks (
@@ -86,7 +87,7 @@ export async function addTask(database: DatabaseConnection, task: AddTaskInput):
   return result.lastInsertRowId;
 }
 
-// Updates only the task fields supplied by the caller.
+// Main export: updates only the task fields supplied by the caller.
 export async function updateTask(
   database: DatabaseConnection,
   taskId: number,
@@ -110,12 +111,12 @@ export async function updateTask(
   await database.runAsync(`UPDATE tasks SET ${updates.join(', ')} WHERE id = ?`, [...values, taskId]);
 }
 
-// Permanently deletes one task by id.
+// Main export: permanently deletes one task by id.
 export async function deleteTask(database: DatabaseConnection, taskId: number): Promise<void> {
   await database.runAsync('DELETE FROM tasks WHERE id = ?', [taskId]);
 }
 
-// Switches a task between completed and incomplete states.
+// Main export: switches a task between completed and incomplete states.
 export async function toggleTaskCompleted(database: DatabaseConnection, taskId: number): Promise<void> {
   await database.runAsync(
     'UPDATE tasks SET is_completed = CASE is_completed WHEN 0 THEN 1 ELSE 0 END WHERE id = ?',

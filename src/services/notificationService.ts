@@ -6,6 +6,7 @@ const DEADLINE_REMINDER_OFFSET_MS = 60 * 60 * 1000;
 const TASK_NOTIFICATION_PREFIX = 'task-deadline';
 const TASK_NOTIFICATION_CHANNEL_ID = 'task-deadlines';
 
+// Service responsible for optional local deadline reminders.
 type NotificationPermissionResult = {
   granted: boolean;
   message?: string;
@@ -106,7 +107,7 @@ async function ensureNotificationChannel(notifications: ExpoNotificationsModule)
   });
 }
 
-// Requests local notification permission without crashing when permission is denied or unavailable.
+// Main export: requests local notification permission without crashing when unavailable.
 export async function requestNotificationPermission(): Promise<NotificationPermissionResult> {
   const notifications = getNotificationsModule();
 
@@ -143,7 +144,7 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   }
 }
 
-// Schedules a reminder one hour before a task deadline when the deadline is valid and future.
+// Main export: schedules a reminder one hour before a valid future task deadline.
 export async function scheduleTaskDeadlineNotification(task: Pick<TaskRecord, 'deadline' | 'id' | 'title'>): Promise<NotificationPermissionResult> {
   const deadline = parseTaskDeadline(task.deadline);
 
@@ -193,7 +194,7 @@ export async function scheduleTaskDeadlineNotification(task: Pick<TaskRecord, 'd
   return { granted: true };
 }
 
-// Cancels the scheduled reminder for one task id when it exists.
+// Main export: cancels the scheduled reminder for one task id when it exists.
 export async function cancelTaskNotification(taskId: number): Promise<void> {
   const notifications = getNotificationsModule();
 
@@ -208,7 +209,7 @@ export async function cancelTaskNotification(taskId: number): Promise<void> {
   }
 }
 
-// Rebuilds deadline reminders for a group of active tasks.
+// Main export: rebuilds deadline reminders for a group of active tasks.
 export async function scheduleNotificationsForTasks(tasks: TaskRecord[]): Promise<void> {
   const activeTasks = tasks.filter((task) => !task.is_completed);
 

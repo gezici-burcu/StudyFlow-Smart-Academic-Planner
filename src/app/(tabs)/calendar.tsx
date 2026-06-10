@@ -11,7 +11,7 @@ import { getDateKey, getTaskDeadlineDate } from '@/utils/taskPresentation';
 
 type Density = 'Relaxed' | 'Medium' | 'Busy' | 'Critical';
 
-// Shows a weekly SQLite task calendar and the selected day's tasks.
+// Calendar overview: shows weekly deadlines from SQLite and the selected day's tasks.
 export default function CalendarScreen() {
   const database = useSQLiteContext();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
@@ -30,6 +30,7 @@ export default function CalendarScreen() {
   );
 
   const selectedDay = weekDays.find((day) => day.key === selectedDateKey) ?? weekDays[0];
+  // Task dates are parsed into local YYYY-MM-DD keys before matching the selected day.
   const selectedTasks = getTasksForDate(tasks, selectedDay.key);
   const hasDeadlines = tasks.some((task) => getTaskDeadlineDate(task) !== null);
   const selectedDensity = getDensity(selectedTasks.length);
@@ -65,6 +66,7 @@ export default function CalendarScreen() {
         </View>
 
         <Text style={styles.sectionTitle}>Schedule</Text>
+        {/* Empty states explain whether no deadlines exist or only this day is free. */}
         {!hasDeadlines ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No deadlines yet</Text>

@@ -1,6 +1,7 @@
 const GEMINI_ENDPOINT =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent';
 
+// Service responsible for calling Gemini without exposing API keys in source code.
 export const MISSING_GEMINI_API_KEY_MESSAGE =
   'Gemini API key bulunamad\u0131. .env dosyas\u0131na EXPO_PUBLIC_GEMINI_API_KEY ekleyin.';
 export const GEMINI_REQUEST_ERROR_MESSAGE =
@@ -16,7 +17,7 @@ type GeminiResponse = {
   }[];
 };
 
-// Requests one concise study recommendation from the Gemini REST API.
+// Main export: requests one concise study recommendation from the Gemini REST API.
 export async function generateAIRecommendation(prompt: string): Promise<string> {
   const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 

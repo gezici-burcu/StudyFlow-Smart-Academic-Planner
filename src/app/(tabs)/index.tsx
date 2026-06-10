@@ -15,7 +15,7 @@ import { getTasks, type TaskRecord } from '@/services/taskService';
 import { colors } from '@/theme/colors';
 import { getTaskPriorityScore, isApproachingTask } from '@/utils/taskPresentation';
 
-// Renders the StudyFlow dashboard with SQLite task insights and study blocks.
+// Home dashboard: combines task progress, weekly focus, and quick navigation.
 export default function HomeScreen() {
   const database = useSQLiteContext();
   const router = useRouter();
@@ -58,6 +58,7 @@ export default function HomeScreen() {
             <Text style={styles.subtitle}>Build momentum with a focused plan.</Text>
           </View>
           <View style={styles.headerActions}>
+            {/* Settings button opens the hidden settings/info screen from the dashboard. */}
             <Pressable
               accessibilityLabel="Open Settings"
               style={styles.settingsButton}
@@ -67,6 +68,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        {/* Weekly focus summary uses saved Pomodoro minutes from SQLite. */}
         <View style={styles.heroCard}>
           <View style={styles.heroTopRow}>
             <View>
@@ -81,6 +83,7 @@ export default function HomeScreen() {
           <Text style={styles.heroCaption}>{totalStudyMinutes} total focused minutes completed</Text>
         </View>
 
+        {/* Summary cards show active, urgent, and completed task counts. */}
         <View style={styles.taskStats}>
           <TaskMetric label="Active" value={activeTaskCount} />
           <TaskMetric label="Due soon" value={approachingTaskCount} />
@@ -94,6 +97,7 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
+        {/* Demo study plan section comes from mock study blocks for presentation. */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Today's study plan</Text>
           <Text style={styles.sectionAction}>{studySessions.length} blocks</Text>

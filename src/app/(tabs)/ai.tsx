@@ -22,6 +22,7 @@ type GeminiResponse = {
   }[];
 };
 
+// Cleans basic Markdown formatting from the Gemini result before displaying it.
 function cleanRecommendationText(text: string): string {
   return text
     .replace(/\*\*/g, '')
@@ -31,18 +32,20 @@ function cleanRecommendationText(text: string): string {
     .trim();
 }
 
-// Displays a direct Gemini API integration for study recommendations.
+// API Recommendation screen: requests a concise study suggestion from Gemini.
 export default function AIRecommendationScreen() {
   const [recommendation, setRecommendation] = useState('');
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleGenerateRecommendation() {
+    // The public Expo env name is required here; never hardcode or expose a real key.
     const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 
     setRecommendation('');
     setMessage('');
 
+    // Missing-key handling keeps the screen usable without committing a real .env value.
     if (!apiKey) {
       setMessage(MISSING_API_KEY_MESSAGE);
       return;
@@ -51,6 +54,7 @@ export default function AIRecommendationScreen() {
     setIsLoading(true);
 
     try {
+      // Loading, error, and result states are stored separately for simple UI feedback.
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
         {

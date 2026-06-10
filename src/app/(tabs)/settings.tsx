@@ -13,7 +13,7 @@ const SETTINGS_ITEMS = [
   { label: 'Offline-first', value: 'Tasks are stored on this device with SQLite.' },
 ];
 
-// Displays read-only project settings for the final demo.
+// Settings/info screen: displays read-only app information for the final demo.
 export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>

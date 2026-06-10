@@ -6,7 +6,7 @@ import { colors } from '@/theme/colors';
 
 type TabIconName = ComponentProps<typeof Ionicons>['name'];
 
-// Returns one valid Ionicons name for each visible bottom tab.
+// Maps every visible tab to a valid Ionicons icon name.
 function getTabIconName(routeName: string, focused: boolean): TabIconName {
   switch (routeName) {
     case 'index':
@@ -26,7 +26,7 @@ function getTabIconName(routeName: string, focused: boolean): TabIconName {
   }
 }
 
-// Renders the persistent StudyFlow tab navigator.
+// Defines the bottom tab navigation for the main StudyFlow screens.
 export default function TabLayout() {
   return (
     <Tabs
@@ -49,12 +49,14 @@ export default function TabLayout() {
           paddingTop: 6,
         },
       })}>
+      {/* Android bottom navigation is kept at 6 visible tabs for the emulator demo. */}
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="explore" options={{ title: 'Tasks' }} />
       <Tabs.Screen name="calendar" options={{ title: 'Calendar' }} />
       <Tabs.Screen name="pomodoro" options={{ title: 'Pomodoro' }} />
       <Tabs.Screen name="statistics" options={{ title: 'Statistics' }} />
       <Tabs.Screen name="ai" options={{ title: 'API' }} />
+      {/* Settings stays reachable from Home but hidden from the tab bar with href: null. */}
       <Tabs.Screen name="settings" options={{ href: null, title: 'Settings' }} />
     </Tabs>
   );

@@ -32,12 +32,12 @@ const EMPTY_STATISTICS: Statistics = {
   totalStudySessions: 0,
 };
 
-// Displays local academic and productivity totals from SQLite.
+// Statistics screen: displays local task and Pomodoro progress from SQLite.
 export default function StatisticsScreen() {
   const database = useSQLiteContext();
   const [statistics, setStatistics] = useState(EMPTY_STATISTICS);
 
-  // Reloads task and study session totals whenever Statistics becomes active.
+  // Calculates task completion and study-session totals whenever Statistics becomes active.
   const loadStatistics = useCallback(async () => {
     const [tasks, sessions, todayMinutes, totalMinutes] = await Promise.all([
       getTasks(database),
@@ -74,6 +74,7 @@ export default function StatisticsScreen() {
         <Text style={styles.title}>Statistics</Text>
         <Text style={styles.subtitle}>Track your local study progress over time.</Text>
 
+        {/* Empty state appears until at least one task or completed Pomodoro exists. */}
         {!hasData ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No statistics yet</Text>

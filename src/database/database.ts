@@ -10,12 +10,13 @@ export type DatabaseConnection = Pick<
   'execAsync' | 'getAllAsync' | 'getFirstAsync' | 'runAsync'
 >;
 
-// Creates the initial StudyFlow schema after an expo-sqlite database is opened.
+// Initializes the SQLite database after expo-sqlite opens the local file.
 export async function initDatabase(database: DatabaseConnection): Promise<void> {
   await database.execAsync(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
 
+    -- Core tables store categories, tasks, completed study sessions, settings, and calendar markers.
     CREATE TABLE IF NOT EXISTS categories (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
